@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<!-- data-booting снимается app.js после успешной инициализации: до этого окно
+     держится в плоском фоне, чтобы не показывать полусобранный кадр. -->
+<html lang="ru" data-booting>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'">
+<title>Euler Whiteboard</title>
+<link rel="stylesheet" href="/css/theme.css">
+<link rel="stylesheet" href="/css/app.css">
+<script src="/qtwebchannel.js"></script>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ------------------------------------------------------------ titlebar -->
+  <header class="titlebar">
+    <div class="logo" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="brand">Euler Whiteboard</div>
+    <div class="doc-name" id="doc-name" title="Имя документа">Без имени</div>
+
+    <nav class="top-actions">
+      <button class="btn" id="btn-open" type="button">Открыть</button>
+      <button class="btn" id="btn-save" type="button">Сохранить</button>
+      <span class="vsep"></span>
+      <button class="btn icon" id="btn-undo" type="button" title="Отменить (Ctrl+Z)" disabled>
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M5 2 1 5l4 3V6h3v4h2V5H5V2z"/></svg>
+      </button>
+      <button class="btn icon" id="btn-redo" type="button" title="Повторить (Ctrl+Y)" disabled>
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7 2l4 3-4 3V6H4v4H2V5h5V2z"/></svg>
+      </button>
+      <span class="vsep"></span>
+      <button class="btn" id="btn-layers" type="button" title="Слои (L)">Слои</button>
+      <button class="btn" id="btn-export" type="button" title="Экспорт в SVG">Экспорт</button>
+      <button class="btn icon" id="btn-theme" type="button" title="Переключить тему">◐</button>
+      <span class="vsep"></span>
+      <button class="btn icon" id="btn-help" type="button" title="Горячие клавиши (F1)">?</button>
+    </nav>
+  </header>
+
+  <!-- ----------------------------------------------------------- workspace -->
+  <div class="workspace">
+
+    <aside class="toolrail" id="toolrail" role="toolbar" aria-label="Инструменты">
+      <button class="tool" data-tool="pen" type="button" title="Ручка (1)" aria-pressed="true">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="3" y="11" width="2" height="2"/><rect x="4" y="10" width="2" height="2"/>
+          <rect x="5" y="7" width="2" height="4"/><rect x="7" y="5" width="2" height="4"/>
+          <rect x="9" y="3" width="2" height="4"/><rect x="10" y="2" width="3" height="3"/>
+        </svg>
+      </button>
+      <button class="tool" data-tool="highlighter" type="button" title="Маркер (2)" aria-pressed="false">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="4" y="12" width="6" height="2"/><rect x="5" y="9" width="5" height="3"/>
+          <rect x="6" y="2" width="6" height="7" transform="rotate(45 9 6)"/>
+        </svg>
+      </button>
+      <button class="tool" data-tool="eraser" type="button" title="Ластик (3)" aria-pressed="false">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="3" y="8" width="9" height="5"/><rect x="4" y="5" width="9" height="3"/>
+          <rect x="6" y="3" width="7" height="2"/>
+        </svg>
+      </button>
+      <button class="tool" data-tool="select" type="button" title="Выделение (4)" aria-pressed="false">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="2" y="2" width="2" height="2"/><rect x="12" y="2" width="2" height="2"/>
+          <rect x="2" y="12" width="2" height="2"/><rect x="12" y="12" width="2" height="2"/>
+          <rect x="4" y="2" width="8" height="2"/><rect x="4" y="12" width="8" height="2"/>
+          <rect x="2" y="4" width="2" height="8"/><rect x="12" y="4" width="2" height="8"/>
+        </svg>
+      </button>
+    </aside>
+
+    <div class="options" id="options" aria-label="Параметры инструмента"></div>
+
+    <main class="viewport" id="viewport">
+      <div class="track" id="track"></div>
+    </main>
+
+    <div class="layers-panel" id="layers-panel" hidden>
+      <div class="layers-head">
+        <span>Слои</span>
+        <button class="btn icon" id="layers-close" type="button" title="Закрыть">×</button>
+      </div>
+      <div class="layers-list" id="layers-list"></div>
+      <div class="layers-actions">
+        <button class="btn small" id="layers-add" type="button">+ Слой</button>
+        <button class="btn small" id="layers-remove" type="button">− Слой</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ------------------------------------------------------------- pagebar -->
+  <footer class="pagebar">
+    <button class="btn icon" id="page-prev" type="button" title="Предыдущая страница (←)">
+      <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M8 1 3 6l5 5V8H7V4h1V1z"/></svg>
+    </button>
+    <div class="thumbs" id="thumbs" role="tablist" aria-label="Страницы"></div>
+    <button class="btn icon" id="page-next" type="button" title="Следующая страница (→)">
+      <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 1l5 5-5 5V8h1V4H4V1z"/></svg>
+    </button>
+    <span class="vsep"></span>
+    <button class="btn" id="page-add" type="button" title="Добавить страницу">+ Страница</button>
+    <button class="btn" id="page-del" type="button" title="Удалить текущую страницу">− Страница</button>
+    <span class="pager" id="pager">1 / 1</span>
+    <span class="status" id="status" role="status"></span>
+  </footer>
+
+</div>
+
+<!-- ------------------------------------------------------------------ help -->
+<div class="overlay" id="help" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="dialog-head">
+      <span id="help-title">Euler Whiteboard 0.0.1</span>
+      <button class="btn icon" id="help-close" type="button" aria-label="Закрыть">×</button>
+    </div>
+    <div class="dialog-body">
+      <p class="hint">A4-страницы, перо с давлением и наклоном. Все штрихи хранятся в C++.</p>
+      <table class="keys">
+        <tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></td><td>ручка / маркер / ластик</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>отменить</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Y</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></td><td>повторить</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>сохранить</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd></td><td>открыть</td></tr>
+        <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>страницы</td></tr>
+        <tr><td><kbd>[</kbd> <kbd>]</kbd></td><td>толщина</td></tr>
+        <tr><td><kbd>F1</kbd></td><td>эта справка</td></tr>
+      </table>
+      <p class="hint dim">Графический планшет: включите «Windows Ink» в драйвере —
+        тогда давление и наклон приходят как PointerEvent.</p>
+    </div>
+  </div>
+</div>
+
+<div class="boot-error" id="boot-error" hidden>
+  <div class="dialog">
+    <div class="dialog-head"><span>Не удалось запустить</span></div>
+    <pre id="boot-error-text"></pre>
+  </div>
+</div>
+
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>

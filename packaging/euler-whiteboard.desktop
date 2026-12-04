@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Euler Whiteboard
+GenericName=Whiteboard
+GenericName[ru]=Цифровая доска
+Comment=Whiteboard with pen pressure and tilt; fixed A4 pages
+Comment[ru]=Доска с перьевым вводом (давление и наклон пера), страницы A4
+Exec=euler
+TryExec=euler
+Icon=euler-whiteboard
+Terminal=false
+StartupNotify=true
+StartupWMClass=euler
+Categories=Graphics;Office;
+Keywords=whiteboard;draw;ink;sketch;pen;tablet;доска;рисование;перо;

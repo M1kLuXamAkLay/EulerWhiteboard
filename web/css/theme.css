@@ -1,0 +1,149 @@
+/* Палитра и базовые примитивы в духе Euler.SC: пиксельная типографика Handjet,
+   жёсткие рамки, никаких размытых теней (только смещённые «блочные»). По мотивам
+   палитры Euler.SC, но рабочий фон приглушён — доска не должна спорить с чернилами. */
+
+@font-face {
+  font-family: 'Handjet'; font-style: normal; font-weight: 400; font-display: block;
+  src: url('../fonts/handjet-cyrillic-400.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Handjet'; font-style: normal; font-weight: 700; font-display: block;
+  src: url('../fonts/handjet-cyrillic-700.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Handjet'; font-style: normal; font-weight: 400; font-display: block;
+  src: url('../fonts/handjet-latin-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Handjet'; font-style: normal; font-weight: 700; font-display: block;
+  src: url('../fonts/handjet-latin-700.woff2') format('woff2');
+}
+
+:root {
+  /* оболочка */
+  --chrome:       #b4707d;
+  --chrome-light: #c9929d;
+  --chrome-dark:  #8f4c56;
+  --chrome-deep:  #6f3942;
+
+  /* панели и бумага */
+  --panel:        #f6eaec;
+  --panel-hover:  #fdf3f5;
+  --paper:        #fffdf8;
+  --paper-line:   #d9bfc6;
+
+  /* чернила и текст */
+  --ink:          #2e1c20;
+  --ink-dim:      #6d4f56;
+  --brand-ink:    #fff3f6;
+
+  --accent:       #8f4c56;
+  --accent-ink:   #fff3f6;
+  --err:          #a83232;
+  --ok:           #2f7d5a;
+
+  --font: 'Handjet', 'Segoe UI', 'Noto Sans', sans-serif;
+
+  /* пиксельная геометрия: толщина рамки и шаг жёсткой тени */
+  --bw: 2px;
+  --shadow-step: 3px;
+  --radius: 0px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+
+html, body {
+  height: 100%;
+  font-family: var(--font);
+  font-size: 16px;
+  color: var(--ink);
+  background: var(--chrome-deep);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  /* Пиксельный вид: без сглаживания шрифта. */
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+
+button, input, kbd { font-family: inherit; font-size: inherit; color: inherit; }
+svg { display: block; shape-rendering: crispEdges; fill: currentColor; }
+
+/* ------------------------------------------------------------------- кнопки */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 5px;
+  background: var(--panel);
+  color: var(--accent);
+  border: var(--bw) solid var(--paper-line);
+  border-bottom-width: calc(var(--bw) + 1px);
+  border-radius: var(--radius);
+  cursor: pointer;
+  white-space: nowrap;
+  line-height: 1.1;
+}
+.btn:hover:not(:disabled) { background: var(--panel-hover); border-color: var(--accent); }
+.btn:active:not(:disabled) { transform: translate(1px, 1px); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn:focus-visible { outline: var(--bw) solid var(--accent); outline-offset: 1px; }
+
+.btn.icon { padding: 3px 7px 5px; }
+.btn.icon svg { width: 12px; height: 12px; }
+
+/* пиксельная «жёсткая» тень вместо размытия */
+.btn.hard {
+  border-color: var(--ink);
+  box-shadow: var(--shadow-step) var(--shadow-step) 0 0 var(--ink);
+}
+.btn.hard:active:not(:disabled) {
+  box-shadow: 1px 1px 0 0 var(--ink);
+  transform: translate(2px, 2px);
+}
+
+.vsep {
+  width: var(--bw);
+  align-self: stretch;
+  margin: 2px 4px;
+  background: currentColor;
+  opacity: .25;
+}
+
+kbd {
+  display: inline-block;
+  padding: 0 4px;
+  background: var(--panel);
+  border: 1px solid var(--paper-line);
+  color: var(--ink);
+}
+
+/* ------------------------------------------------------------------ темы
+   Тёмная тема: хром затемняется палитрой Euler.SC (--body* из app/web/theme.css),
+   холст остаётся светлым — как доска Microsoft Whiteboard в тёмном режиме. */
+:root[data-theme="dark"] {
+  --chrome:       #5a333c;
+  --chrome-light: #6d3f49;
+  --chrome-dark:  #40232a;
+  --chrome-deep:  #2c171c;
+  --panel:        #2f2427;
+  --panel-hover:  #3d2e33;
+  --brand-ink:    #fbeeef;
+  --ink-dim:      #c9929d;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --chrome:       #5a333c;
+    --chrome-light: #6d3f49;
+    --chrome-dark:  #40232a;
+    --chrome-deep:  #2c171c;
+    --panel:        #2f2427;
+    --panel-hover:  #3d2e33;
+    --brand-ink:    #fbeeef;
+    --ink-dim:      #c9929d;
+  }
+}
